@@ -247,10 +247,11 @@ export default function GamePage() {
           <h2 className="text-3xl font-bold text-green-300">Correct!</h2>
           <p className="text-xl text-purple-200">You nailed it!</p>
 
-          {/* Placeholder for image */}
-          <div className="mx-auto w-48 h-48 bg-white/10 rounded-2xl flex items-center justify-center border-2 border-dashed border-purple-400/30">
-            <span className="text-purple-400/50 text-sm text-center px-4">Celebration image placeholder</span>
-          </div>
+          <img
+          src="/celebration.png"
+        alt="Celebration!"
+          className="mx-auto w-48 h-48 rounded-2xl object-cover"
+          />
 
           {round?.endTime && (
             <div className="bg-white/10 rounded-2xl p-6">
