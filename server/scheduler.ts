@@ -4,15 +4,22 @@ import { createAssignments } from "./game.js";
 
 const prisma = new PrismaClient();
 
-const ROUND_DURATION_MS = 60 * 60 * 1000; // 1 hour
+const DEFAULT_ROUND_DURATION_MS = 60 * 60 * 1000; // 1 hour
 
 export class GameScheduler {
   private io: Server;
   private roundTimer: ReturnType<typeof setTimeout> | null = null;
   private checkInterval: ReturnType<typeof setInterval> | null = null;
+  private nextRoundDurationMs: number = DEFAULT_ROUND_DURATION_MS;
 
   constructor(io: Server) {
     this.io = io;
+  }
+
+  /** Set the duration (in minutes) that the NEXT round will use. */
+  setRoundDuration(minutes: number): void {
+    const clamped = Math.max(1, Math.min(480, minutes)); // 1 min – 8 hours
+    this.nextRoundDurationMs = clamped * 60 * 1000;
   }
 
   async startGame(): Promise<void> {
@@ -98,7 +105,8 @@ export class GameScheduler {
     const roundNumber = (lastRound?.roundNumber ?? 0) + 1;
 
     const now = new Date();
-    const endTime = new Date(now.getTime() + ROUND_DURATION_MS);
+    const durationMs = this.nextRoundDurationMs;
+    const endTime = new Date(now.getTime() + durationMs);
 
     const round = await prisma.round.create({
       data: {
@@ -122,9 +130,9 @@ export class GameScheduler {
     // Schedule round end
     this.roundTimer = setTimeout(async () => {
       await this.onRoundEnd(round.id);
-    }, ROUND_DURATION_MS);
+    }, durationMs);
 
-    console.log(`Round ${roundNumber} started, ends at ${endTime.toISOString()}`);
+    console.log(`Round ${roundNumber} started (${Math.round(durationMs / 60000)}min), ends at ${endTime.toISOString()}`);
   }
 
   private async onRoundEnd(roundId: string): Promise<void> {

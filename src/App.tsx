@@ -5,6 +5,7 @@ import JoinPage from "./pages/JoinPage";
 import GamePage from "./pages/GamePage";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import Leaderboard from "./pages/Leaderboard";
 
 function PlayerRoutes() {
   const { player } = usePlayer();
@@ -22,6 +23,7 @@ function AppRoutes() {
       <Route path="/join" element={<JoinPage />} />
       <Route path="/admin" element={<AdminLogin />} />
       <Route path="/admin/dashboard" element={<AdminDashboard />} />
+      <Route path="/leaderboard" element={<Leaderboard />} />
       <Route path="/" element={<PlayerRoutes />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

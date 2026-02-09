@@ -64,6 +64,7 @@ export default function AdminDashboard() {
   const [endMessage, setEndMessage] = useState("Thanks for playing! What a great party!");
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [resetKeepPlayers, setResetKeepPlayers] = useState(true);
+  const [roundMinutes, setRoundMinutes] = useState(60);
 
   if (!password) {
     navigate("/admin", { replace: true });
@@ -192,10 +193,29 @@ export default function AdminDashboard() {
         {/* Controls */}
         <div className="bg-white/10 rounded-2xl p-4 space-y-3">
           <h3 className="font-semibold text-sky-200">Game Controls</h3>
+
+          {/* Round duration setting */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="round-duration" className="text-sm text-sky-300 whitespace-nowrap">
+              Round length:
+            </label>
+            <input
+              id="round-duration"
+              type="number"
+              min={1}
+              max={480}
+              value={roundMinutes}
+              onChange={(e) => setRoundMinutes(Math.max(1, Math.min(480, Number(e.target.value) || 1)))}
+              className="w-20 px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-white text-sm text-center focus:ring-2 focus:ring-teal-400 focus:outline-none"
+              aria-describedby="round-duration-hint"
+            />
+            <span id="round-duration-hint" className="text-sm text-sky-300">minutes</span>
+          </div>
+
           <div className="flex flex-wrap gap-2">
             {data.gameStatus === "waiting" && (
               <button
-                onClick={() => adminAction("start")}
+                onClick={() => adminAction("start", { durationMinutes: roundMinutes })}
                 disabled={!!actionLoading || data.playerCount < 2}
                 className="px-4 py-2 bg-green-600 hover:bg-green-500 disabled:opacity-50 rounded-lg font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-green-400"
               >
@@ -205,7 +225,7 @@ export default function AdminDashboard() {
             {data.gameStatus === "running" && (
               <>
                 <button
-                  onClick={() => adminAction("next-round")}
+                  onClick={() => adminAction("next-round", { durationMinutes: roundMinutes })}
                   disabled={!!actionLoading}
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-lg font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-blue-400"
                 >

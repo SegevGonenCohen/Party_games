@@ -324,6 +324,57 @@ export function setupRoutes(app: Express, io: Server) {
     }
   });
 
+  // ── Public Routes ──
+
+  // Public leaderboard (no auth — for TV display)
+  app.get("/api/leaderboard", async (_req, res) => {
+    try {
+      const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
+
+      const activeRound = await prisma.round.findFirst({
+        where: { status: "active" },
+        orderBy: { roundNumber: "desc" },
+        select: { roundNumber: true, startTime: true, endTime: true },
+      });
+
+      const leaderboard = await prisma.guessAttempt.groupBy({
+        by: ["guesserPlayerId"],
+        where: { isCorrect: true },
+        _count: { id: true },
+      });
+
+      const entries = await Promise.all(
+        leaderboard.map(async (entry) => {
+          const player = await prisma.player.findUnique({
+            where: { id: entry.guesserPlayerId },
+            select: { name: true },
+          });
+          return { name: player?.name || "Unknown", score: entry._count.id };
+        })
+      );
+      entries.sort((a, b) => b.score - a.score);
+
+      const playerCount = await prisma.player.count();
+      const completedRounds = await prisma.round.count({ where: { status: "completed" } });
+
+      return res.json({
+        gameStatus: gameState?.status || "waiting",
+        playerCount,
+        completedRounds,
+        activeRound: activeRound
+          ? {
+              roundNumber: activeRound.roundNumber,
+              endTime: activeRound.endTime.toISOString(),
+            }
+          : null,
+        leaderboard: entries,
+      });
+    } catch (err) {
+      console.error("Leaderboard error:", err);
+      return res.status(500).json({ error: "Failed to get leaderboard" });
+    }
+  });
+
   // ── Admin Routes ──
 
   // Admin login verification
@@ -442,11 +493,17 @@ export function setupRoutes(app: Express, io: Server) {
   });
 
   // Admin: Start the game
-  app.post("/api/admin/start", authenticateAdmin, async (_req, res) => {
+  app.post("/api/admin/start", authenticateAdmin, async (req, res) => {
     try {
       const players = await prisma.player.findMany();
       if (players.length < 2) {
         return res.status(400).json({ error: "Need at least 2 players to start" });
+      }
+
+      // Accept optional round duration in minutes
+      const durationMinutes = Number(req.body.durationMinutes);
+      if (durationMinutes && durationMinutes > 0) {
+        gameScheduler.setRoundDuration(durationMinutes);
       }
 
       await prisma.gameState.update({
@@ -466,7 +523,7 @@ export function setupRoutes(app: Express, io: Server) {
   });
 
   // Admin: Trigger next round immediately
-  app.post("/api/admin/next-round", authenticateAdmin, async (_req, res) => {
+  app.post("/api/admin/next-round", authenticateAdmin, async (req, res) => {
     try {
       const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
       if (gameState?.status !== "running") {
@@ -476,6 +533,12 @@ export function setupRoutes(app: Express, io: Server) {
       const players = await prisma.player.findMany();
       if (players.length < 2) {
         return res.status(400).json({ error: "Need at least 2 players" });
+      }
+
+      // Accept optional round duration for the new round
+      const durationMinutes = Number(req.body.durationMinutes);
+      if (durationMinutes && durationMinutes > 0) {
+        gameScheduler.setRoundDuration(durationMinutes);
       }
 
       await gameScheduler.triggerNextRound();
