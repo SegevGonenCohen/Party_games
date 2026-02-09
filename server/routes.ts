@@ -548,4 +548,38 @@ export function setupRoutes(app: Express, io: Server) {
       return res.status(500).json({ error: "Failed to end game" });
     }
   });
+
+  // Admin: Reset the game (clear rounds/scores, optionally clear players)
+  app.post("/api/admin/reset", authenticateAdmin, async (req, res) => {
+    try {
+      const keepPlayers = req.body.keepPlayers !== false; // default: keep players
+
+      gameScheduler.stop();
+
+      // Delete in correct order to respect foreign keys
+      await prisma.guessAttempt.deleteMany();
+      await prisma.assignment.deleteMany();
+      await prisma.round.deleteMany();
+
+      if (!keepPlayers) {
+        await prisma.player.deleteMany();
+      }
+
+      await prisma.gameState.update({
+        where: { id: "singleton" },
+        data: { status: "waiting", message: "" },
+      });
+
+      io.emit("game-status-changed", { status: "waiting" });
+
+      return res.json({
+        success: true,
+        playersKept: keepPlayers,
+        playersRemaining: await prisma.player.count(),
+      });
+    } catch (err) {
+      console.error("Reset error:", err);
+      return res.status(500).json({ error: "Failed to reset game" });
+    }
+  });
 }

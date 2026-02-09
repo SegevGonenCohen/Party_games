@@ -62,6 +62,8 @@ export default function AdminDashboard() {
   const [actionLoading, setActionLoading] = useState("");
   const [error, setError] = useState("");
   const [endMessage, setEndMessage] = useState("Thanks for playing! What a great party!");
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [resetKeepPlayers, setResetKeepPlayers] = useState(true);
 
   if (!password) {
     navigate("/admin", { replace: true });
@@ -249,6 +251,53 @@ export default function AdminDashboard() {
           </div>
           {data.gameStatus === "waiting" && data.playerCount < 2 && (
             <p className="text-sm text-yellow-300">Need at least 2 players to start the game.</p>
+          )}
+
+          {/* Reset Game */}
+          {(data.gameStatus === "ended" || data.gameStatus === "waiting") && (
+            <div className="border-t border-white/10 pt-3 mt-3">
+              {!showResetConfirm ? (
+                <button
+                  onClick={() => setShowResetConfirm(true)}
+                  className="text-sm text-purple-300 hover:text-white underline focus:outline-none focus:ring-2 focus:ring-violet-400 rounded"
+                >
+                  Reset game...
+                </button>
+              ) : (
+                <div className="space-y-3 bg-red-500/10 border border-red-400/20 rounded-xl p-4">
+                  <p className="text-sm font-semibold text-red-200">
+                    Are you sure? This will clear all rounds, scores, and assignments.
+                  </p>
+                  <label className="flex items-center gap-2 text-sm text-purple-200">
+                    <input
+                      type="checkbox"
+                      checked={resetKeepPlayers}
+                      onChange={(e) => setResetKeepPlayers(e.target.checked)}
+                      className="h-4 w-4 rounded border-white/20 bg-white/10 text-violet-500 focus:ring-violet-400"
+                    />
+                    Keep existing players (they won't need to re-join)
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        adminAction("reset", { keepPlayers: resetKeepPlayers });
+                        setShowResetConfirm(false);
+                      }}
+                      disabled={!!actionLoading}
+                      className="px-4 py-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 rounded-lg font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-red-400"
+                    >
+                      {actionLoading === "reset" ? "Resetting..." : "Confirm Reset"}
+                    </button>
+                    <button
+                      onClick={() => setShowResetConfirm(false)}
+                      className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-violet-400"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
