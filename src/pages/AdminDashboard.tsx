@@ -150,7 +150,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <Layout>
-        <div className="text-center py-20 text-purple-300" role="status">Loading dashboard...</div>
+        <div className="text-center py-20 text-sky-300" role="status">Loading dashboard...</div>
       </Layout>
     );
   }
@@ -173,10 +173,10 @@ export default function AdminDashboard() {
               data.gameStatus === "running"
                 ? "bg-green-500/20 text-green-300"
                 : data.gameStatus === "paused"
-                ? "bg-yellow-500/20 text-yellow-300"
+                ? "bg-amber-500/20 text-amber-300"
                 : data.gameStatus === "ended"
                 ? "bg-red-500/20 text-red-300"
-                : "bg-white/10 text-purple-300"
+                : "bg-white/10 text-sky-300"
             }`}
           >
             {data.gameStatus.charAt(0).toUpperCase() + data.gameStatus.slice(1)}
@@ -191,7 +191,7 @@ export default function AdminDashboard() {
 
         {/* Controls */}
         <div className="bg-white/10 rounded-2xl p-4 space-y-3">
-          <h3 className="font-semibold text-purple-200">Game Controls</h3>
+          <h3 className="font-semibold text-sky-200">Game Controls</h3>
           <div className="flex flex-wrap gap-2">
             {data.gameStatus === "waiting" && (
               <button
@@ -214,7 +214,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={() => adminAction("pause")}
                   disabled={!!actionLoading}
-                  className="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 disabled:opacity-50 rounded-lg font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-yellow-400"
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 rounded-lg font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-amber-400"
                 >
                   Pause
                 </button>
@@ -250,7 +250,7 @@ export default function AdminDashboard() {
             )}
           </div>
           {data.gameStatus === "waiting" && data.playerCount < 2 && (
-            <p className="text-sm text-yellow-300">Need at least 2 players to start the game.</p>
+            <p className="text-sm text-amber-300">Need at least 2 players to start the game.</p>
           )}
 
           {/* Reset Game */}
@@ -259,7 +259,7 @@ export default function AdminDashboard() {
               {!showResetConfirm ? (
                 <button
                   onClick={() => setShowResetConfirm(true)}
-                  className="text-sm text-purple-300 hover:text-white underline focus:outline-none focus:ring-2 focus:ring-violet-400 rounded"
+                  className="text-sm text-sky-300 hover:text-white underline focus:outline-none focus:ring-2 focus:ring-teal-400 rounded"
                 >
                   Reset game...
                 </button>
@@ -268,12 +268,12 @@ export default function AdminDashboard() {
                   <p className="text-sm font-semibold text-red-200">
                     Are you sure? This will clear all rounds, scores, and assignments.
                   </p>
-                  <label className="flex items-center gap-2 text-sm text-purple-200">
+                  <label className="flex items-center gap-2 text-sm text-sky-200">
                     <input
                       type="checkbox"
                       checked={resetKeepPlayers}
                       onChange={(e) => setResetKeepPlayers(e.target.checked)}
-                      className="h-4 w-4 rounded border-white/20 bg-white/10 text-violet-500 focus:ring-violet-400"
+                      className="h-4 w-4 rounded border-white/20 bg-white/10 text-teal-500 focus:ring-teal-400"
                     />
                     Keep existing players (they won't need to re-join)
                   </label>
@@ -290,7 +290,7 @@ export default function AdminDashboard() {
                     </button>
                     <button
                       onClick={() => setShowResetConfirm(false)}
-                      className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-violet-400"
+                      className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium text-sm transition-colors focus:outline-none focus:ring-4 focus:ring-teal-400"
                     >
                       Cancel
                     </button>
@@ -305,7 +305,7 @@ export default function AdminDashboard() {
         {data.activeRound && (
           <div className="bg-white/10 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-purple-200">
+              <h3 className="font-semibold text-sky-200">
                 Round {data.activeRound.roundNumber} (Active)
               </h3>
               <Countdown targetTime={data.activeRound.endTime} onComplete={fetchDashboard} />
@@ -314,7 +314,7 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm" role="table" aria-label="Current round assignments">
                 <thead>
-                  <tr className="text-left text-purple-300 border-b border-white/10">
+                  <tr className="text-left text-sky-300 border-b border-white/10">
                     <th className="pb-2 pr-4">Guesser</th>
                     <th className="pb-2 pr-4">Target</th>
                     <th className="pb-2">Target's Fact</th>
@@ -325,7 +325,7 @@ export default function AdminDashboard() {
                     <tr key={i} className="border-b border-white/5">
                       <td className="py-2 pr-4">{a.guesser}</td>
                       <td className="py-2 pr-4">{a.target}</td>
-                      <td className="py-2 text-purple-300 italic truncate max-w-xs">{a.targetFact}</td>
+                      <td className="py-2 text-sky-300 italic truncate max-w-xs">{a.targetFact}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -333,7 +333,7 @@ export default function AdminDashboard() {
             </div>
 
             {data.activeRoundStats && (
-              <div className="mt-2 text-sm text-purple-300">
+              <div className="mt-2 text-sm text-sky-300">
                 <p>
                   Attempts this round: {data.activeRoundStats.totalAttempts} ({data.activeRoundStats.correctAttempts}{" "}
                   correct)
@@ -363,34 +363,34 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold">{data.playerCount}</p>
-            <p className="text-xs text-purple-300">Players</p>
+            <p className="text-xs text-sky-300">Players</p>
           </div>
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold">{data.rounds.length}</p>
-            <p className="text-xs text-purple-300">Rounds</p>
+            <p className="text-xs text-sky-300">Rounds</p>
           </div>
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold">{data.stats.totalAttempts}</p>
-            <p className="text-xs text-purple-300">Total Guesses</p>
+            <p className="text-xs text-sky-300">Total Guesses</p>
           </div>
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold">{data.stats.correctAttempts}</p>
-            <p className="text-xs text-purple-300">Correct</p>
+            <p className="text-xs text-sky-300">Correct</p>
           </div>
         </div>
 
         {/* Leaderboard */}
         {data.leaderboard.length > 0 && (
           <div className="bg-white/10 rounded-2xl p-4 space-y-2">
-            <h3 className="font-semibold text-purple-200">Leaderboard</h3>
+            <h3 className="font-semibold text-sky-200">Leaderboard</h3>
             <ol className="space-y-1">
               {data.leaderboard.map((entry, i) => (
                 <li key={i} className="flex items-center justify-between text-sm">
                   <span>
-                    <span className="text-purple-300 mr-2">{i + 1}.</span>
+                    <span className="text-sky-300 mr-2">{i + 1}.</span>
                     {entry.name}
                   </span>
-                  <span className="font-bold text-yellow-300">{entry.score}</span>
+                  <span className="font-bold text-amber-300">{entry.score}</span>
                 </li>
               ))}
             </ol>
@@ -399,15 +399,15 @@ export default function AdminDashboard() {
 
         {/* Players */}
         <div className="bg-white/10 rounded-2xl p-4 space-y-2">
-          <h3 className="font-semibold text-purple-200">Players ({data.playerCount})</h3>
+          <h3 className="font-semibold text-sky-200">Players ({data.playerCount})</h3>
           {data.players.length === 0 ? (
-            <p className="text-sm text-purple-300">No players yet.</p>
+            <p className="text-sm text-sky-300">No players yet.</p>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {data.players.map((p) => (
                 <div key={p.id} className="bg-white/5 rounded-lg p-3 text-sm">
                   <p className="font-medium">{p.name}</p>
-                  <p className="text-purple-300 italic">{p.fact}</p>
+                  <p className="text-sky-300 italic">{p.fact}</p>
                 </div>
               ))}
             </div>
@@ -421,7 +421,7 @@ export default function AdminDashboard() {
               sessionStorage.removeItem(ADMIN_KEY);
               navigate("/admin");
             }}
-            className="text-sm text-purple-300 hover:text-white underline focus:outline-none focus:ring-2 focus:ring-violet-400 rounded"
+            className="text-sm text-sky-300 hover:text-white underline focus:outline-none focus:ring-2 focus:ring-teal-400 rounded"
           >
             Log out of admin
           </button>

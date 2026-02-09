@@ -55,12 +55,12 @@ export default function AdminLogin() {
       <div className="space-y-6">
         <div className="text-center">
           <h2 className="text-2xl font-bold">Admin Login</h2>
-          <p className="mt-2 text-purple-200">Enter the admin password to manage the game.</p>
+          <p className="mt-2 text-sky-200">Enter the admin password to manage the game.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="admin-password" className="block text-sm font-semibold text-purple-200 mb-1">
+            <label htmlFor="admin-password" className="block text-sm font-semibold text-sky-200 mb-1">
               Password
             </label>
             <input
@@ -68,7 +68,7 @@ export default function AdminLogin() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-300/50 focus:ring-4 focus:ring-violet-400 focus:border-transparent focus:outline-none text-lg"
+              className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-sky-300/50 focus:ring-4 focus:ring-teal-400 focus:border-transparent focus:outline-none text-lg"
               autoComplete="current-password"
             />
           </div>
@@ -82,7 +82,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-4 px-6 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4 focus:ring-violet-400 rounded-xl font-bold text-lg transition-colors focus:outline-none"
+            className="w-full py-4 px-6 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4 focus:ring-teal-400 rounded-xl font-bold text-lg transition-colors focus:outline-none"
           >
             {submitting ? "Verifying..." : "Log In"}
           </button>

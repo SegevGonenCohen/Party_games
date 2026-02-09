@@ -32,7 +32,7 @@ export default function App() {
   return (
     <PlayerProvider>
       <SocketProvider>
-        <div className="min-h-screen bg-gradient-to-br from-violet-950 via-purple-900 to-fuchsia-900 text-white">
+        <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-900 text-white">
           <AppRoutes />
         </div>
       </SocketProvider>

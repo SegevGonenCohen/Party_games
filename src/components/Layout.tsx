@@ -21,7 +21,7 @@ export default function Layout({ children, maxWidth = "max-w-md" }: LayoutProps)
       </main>
 
       {/* Footer */}
-      <footer className="px-4 py-3 text-center text-xs text-purple-400/60 border-t border-white/5">
+      <footer className="px-4 py-3 text-center text-xs text-slate-400/60 border-t border-white/5">
         Party Game &middot; Guess the fact!
       </footer>
     </div>

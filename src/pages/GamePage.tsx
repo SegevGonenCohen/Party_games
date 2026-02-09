@@ -144,7 +144,7 @@ export default function GamePage() {
     return (
       <Layout>
         <div className="flex items-center justify-center py-20">
-          <div className="animate-pulse text-purple-300 text-lg" role="status" aria-label="Loading">
+          <div className="animate-pulse text-sky-300 text-lg" role="status" aria-label="Loading">
             Loading...
           </div>
         </div>
@@ -158,16 +158,16 @@ export default function GamePage() {
       <Layout>
         <div className="text-center space-y-6">
           <h2 className="text-3xl font-bold">Game Over!</h2>
-          <p className="text-xl text-purple-200">{gameState.gameMessage || "Thanks for playing!"}</p>
+          <p className="text-xl text-sky-200">{gameState.gameMessage || "Thanks for playing!"}</p>
           <div className="bg-white/10 rounded-2xl p-6">
             <p className="text-lg">
-              Your final score: <span className="text-3xl font-bold text-yellow-300">{gameState.score}</span>{" "}
+              Your final score: <span className="text-3xl font-bold text-amber-300">{gameState.score}</span>{" "}
               correct {gameState.score === 1 ? "guess" : "guesses"}
             </p>
           </div>
           <button
             onClick={() => navigate("/join")}
-            className="py-3 px-6 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-violet-400"
+            className="py-3 px-6 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-teal-400"
           >
             View my profile
           </button>
@@ -184,19 +184,19 @@ export default function GamePage() {
           <h2 className="text-2xl font-bold">
             {gameState.gameStatus === "paused" ? "Game Paused" : "Waiting for the Game to Start"}
           </h2>
-          <p className="text-purple-200">
+          <p className="text-sky-200">
             {gameState.gameStatus === "paused"
               ? "The host has paused the game. Hang tight!"
               : "The host will start the game soon. Grab a drink and mingle!"}
           </p>
           <div className="bg-white/10 rounded-2xl p-6 inline-block">
-            <p className="text-sm text-purple-300">Your score so far</p>
-            <p className="text-4xl font-bold text-yellow-300">{gameState.score}</p>
+            <p className="text-sm text-sky-300">Your score so far</p>
+            <p className="text-4xl font-bold text-amber-300">{gameState.score}</p>
           </div>
           <div>
             <button
               onClick={() => navigate("/join")}
-              className="py-3 px-6 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-violet-400"
+              className="py-3 px-6 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition-colors focus:outline-none focus:ring-4 focus:ring-teal-400"
             >
               Change my info
             </button>
@@ -218,18 +218,18 @@ export default function GamePage() {
       <Layout>
         <div className="text-center space-y-6">
           <h2 className="text-2xl font-bold">Round {round.roundNumber} is underway</h2>
-          <p className="text-purple-200">
+          <p className="text-sky-200">
             You joined after this round started. You'll get your assignment in the next round!
           </p>
           {round.endTime && (
             <div className="bg-white/10 rounded-2xl p-6">
-              <p className="text-sm text-purple-300 mb-2">Next round starts in</p>
+              <p className="text-sm text-sky-300 mb-2">Next round starts in</p>
               <Countdown targetTime={round.endTime} onComplete={fetchGameState} />
             </div>
           )}
           <div className="bg-white/10 rounded-2xl p-6 inline-block">
-            <p className="text-sm text-purple-300">Your score</p>
-            <p className="text-4xl font-bold text-yellow-300">{gameState?.score ?? 0}</p>
+            <p className="text-sm text-sky-300">Your score</p>
+            <p className="text-4xl font-bold text-amber-300">{gameState?.score ?? 0}</p>
           </div>
         </div>
       </Layout>
@@ -245,24 +245,24 @@ export default function GamePage() {
             🎉
           </div>
           <h2 className="text-3xl font-bold text-green-300">Correct!</h2>
-          <p className="text-xl text-purple-200">You nailed it!</p>
+          <p className="text-xl text-sky-200">You nailed it!</p>
 
           <img
-          src="/celebration.png"
-        alt="Celebration!"
-          className="mx-auto w-48 h-48 rounded-2xl object-cover"
+            src="/celebration.png"
+            alt="Celebration!"
+            className="mx-auto w-48 h-48 rounded-2xl object-cover"
           />
 
           {round?.endTime && (
             <div className="bg-white/10 rounded-2xl p-6">
-              <p className="text-sm text-purple-300 mb-2">Next round starts in</p>
+              <p className="text-sm text-sky-300 mb-2">Next round starts in</p>
               <Countdown targetTime={round.endTime} onComplete={fetchGameState} />
             </div>
           )}
 
           <div className="bg-white/10 rounded-2xl p-6 inline-block">
-            <p className="text-sm text-purple-300">Your score</p>
-            <p className="text-4xl font-bold text-yellow-300">{gameState?.score ?? 0}</p>
+            <p className="text-sm text-sky-300">Your score</p>
+            <p className="text-4xl font-bold text-amber-300">{gameState?.score ?? 0}</p>
           </div>
         </div>
       </Layout>
@@ -275,15 +275,15 @@ export default function GamePage() {
       <Layout>
         <div className="text-center space-y-6">
           <h2 className="text-2xl font-bold text-orange-300">No attempts left</h2>
-          <p className="text-purple-200">
+          <p className="text-sky-200">
             You've used all 3 guesses this round. The answer will be revealed when the round ends.
           </p>
 
           <div className="bg-white/10 rounded-2xl p-6 text-left space-y-2">
-            <p className="text-sm text-purple-300 font-semibold">The mystery fact was:</p>
+            <p className="text-sm text-sky-300 font-semibold">The mystery fact was:</p>
             <p className="text-lg italic">"{assignment.fact}"</p>
             <div className="mt-3 space-y-1">
-              <p className="text-sm text-purple-300 font-semibold">Your guesses:</p>
+              <p className="text-sm text-sky-300 font-semibold">Your guesses:</p>
               {assignment.guesses.map((g, i) => (
                 <p key={i} className="text-sm">
                   {i + 1}. {g.text} <span className="text-red-400">✗</span>
@@ -294,7 +294,7 @@ export default function GamePage() {
 
           {round?.endTime && (
             <div className="bg-white/10 rounded-2xl p-6">
-              <p className="text-sm text-purple-300 mb-2">Next round starts in</p>
+              <p className="text-sm text-sky-300 mb-2">Next round starts in</p>
               <Countdown targetTime={round.endTime} onComplete={fetchGameState} />
             </div>
           )}
@@ -325,7 +325,7 @@ export default function GamePage() {
         )}
 
         <div className="text-center">
-          <p className="text-sm text-purple-300">
+          <p className="text-sm text-sky-300">
             Round {round?.roundNumber} &middot; {assignment ? assignment.maxAttempts - assignment.attemptsUsed : 3}{" "}
             {(assignment ? assignment.maxAttempts - assignment.attemptsUsed : 3) === 1 ? "attempt" : "attempts"}{" "}
             remaining
@@ -335,7 +335,7 @@ export default function GamePage() {
 
         {/* Mystery fact card */}
         <div className="bg-white/10 rounded-2xl p-6 border border-white/10">
-          <p className="text-sm text-purple-300 font-semibold mb-2" id="fact-label">
+          <p className="text-sm text-sky-300 font-semibold mb-2" id="fact-label">
             The mystery fact:
           </p>
           <blockquote className="text-xl italic leading-relaxed" aria-labelledby="fact-label">
@@ -353,9 +353,9 @@ export default function GamePage() {
         {/* Previous guesses */}
         {assignment && assignment.guesses.length > 0 && (
           <div className="space-y-1">
-            <p className="text-sm text-purple-300 font-semibold">Your guesses:</p>
+            <p className="text-sm text-sky-300 font-semibold">Your guesses:</p>
             {assignment.guesses.map((g, i) => (
-              <p key={i} className="text-sm text-purple-200">
+              <p key={i} className="text-sm text-sky-200">
                 {i + 1}. {g.text}{" "}
                 <span className={g.isCorrect ? "text-green-400" : "text-red-400"} aria-label={g.isCorrect ? "correct" : "incorrect"}>
                   {g.isCorrect ? "✓" : "✗"}
@@ -379,10 +379,10 @@ export default function GamePage() {
               placeholder="Type a name..."
               maxLength={100}
               autoComplete="off"
-              className="w-full px-4 py-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-300/50 focus:ring-4 focus:ring-violet-400 focus:border-transparent focus:outline-none text-lg"
+              className="w-full px-4 py-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-sky-300/50 focus:ring-4 focus:ring-teal-400 focus:border-transparent focus:outline-none text-lg"
               aria-describedby="guess-hint"
             />
-            <p id="guess-hint" className="mt-1 text-xs text-purple-300/70">
+            <p id="guess-hint" className="mt-1 text-xs text-sky-300/70">
               Guess the name of the person this fact belongs to.
             </p>
           </div>
@@ -396,7 +396,7 @@ export default function GamePage() {
           <button
             type="submit"
             disabled={submitting || !guess.trim()}
-            className="w-full py-4 px-6 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4 focus:ring-violet-400 rounded-xl font-bold text-lg transition-colors focus:outline-none"
+            className="w-full py-4 px-6 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4 focus:ring-teal-400 rounded-xl font-bold text-lg transition-colors focus:outline-none"
           >
             {submitting ? "Submitting..." : "Submit Guess"}
           </button>
@@ -405,15 +405,15 @@ export default function GamePage() {
         {/* Round timer */}
         {round?.endTime && (
           <div className="text-center bg-white/5 rounded-xl p-4">
-            <p className="text-xs text-purple-300 mb-1">Round ends in</p>
+            <p className="text-xs text-sky-300 mb-1">Round ends in</p>
             <Countdown targetTime={round.endTime} onComplete={fetchGameState} />
           </div>
         )}
 
         {/* Score */}
         <div className="text-center">
-          <p className="text-sm text-purple-300">
-            Score: <span className="font-bold text-yellow-300">{gameState?.score ?? 0}</span>
+          <p className="text-sm text-sky-300">
+            Score: <span className="font-bold text-amber-300">{gameState?.score ?? 0}</span>
           </p>
         </div>
       </div>
