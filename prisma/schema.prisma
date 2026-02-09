@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id          String   @id @default(cuid())
+  name        String
+  fact        String
+  token       String   @unique
+  createdAt   DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+
+  assignmentsAsGuesser Assignment[]   @relation("Guesser")
+  assignmentsAsTarget  Assignment[]   @relation("Target")
+  guessAttempts        GuessAttempt[]
+}
+
+model Round {
+  id          String   @id @default(cuid())
+  roundNumber Int      @unique
+  startTime   DateTime
+  endTime     DateTime
+  status      String   @default("active") // active, completed, cancelled
+
+  assignments   Assignment[]
+  guessAttempts GuessAttempt[]
+}
+
+model Assignment {
+  id              String @id @default(cuid())
+  roundId         String
+  guesserPlayerId String
+  targetPlayerId  String
+
+  round   Round  @relation(fields: [roundId], references: [id])
+  guesser Player @relation("Guesser", fields: [guesserPlayerId], references: [id])
+  target  Player @relation("Target", fields: [targetPlayerId], references: [id])
+
+  @@unique([roundId, guesserPlayerId])
+}
+
+model GuessAttempt {
+  id              String   @id @default(cuid())
+  roundId         String
+  guesserPlayerId String
+  guessText       String
+  isCorrect       Boolean
+  createdAt       DateTime @default(now())
+
+  round   Round  @relation(fields: [roundId], references: [id])
+  guesser Player @relation(fields: [guesserPlayerId], references: [id])
+}
+
+model GameState {
+  id        String @id @default("singleton")
+  status    String @default("waiting") // waiting, running, paused, ended
+  message   String @default("")
+}

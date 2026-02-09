@@ -1,0 +1,208 @@
+import type { Server } from "socket.io";
+import { PrismaClient } from "@prisma/client";
+import { createAssignments } from "./game.js";
+
+const prisma = new PrismaClient();
+
+const ROUND_DURATION_MS = 60 * 60 * 1000; // 1 hour
+
+export class GameScheduler {
+  private io: Server;
+  private roundTimer: ReturnType<typeof setTimeout> | null = null;
+  private checkInterval: ReturnType<typeof setInterval> | null = null;
+
+  constructor(io: Server) {
+    this.io = io;
+  }
+
+  async startGame(): Promise<void> {
+    await this.startNewRound();
+    this.startCheckInterval();
+  }
+
+  async resume(): Promise<void> {
+    // Check if there's an active round that needs to be managed
+    const activeRound = await prisma.round.findFirst({
+      where: { status: "active" },
+      orderBy: { roundNumber: "desc" },
+    });
+
+    if (activeRound) {
+      const now = new Date();
+      const timeLeft = activeRound.endTime.getTime() - now.getTime();
+
+      if (timeLeft <= 0) {
+        // Round has expired, complete it and start new one
+        await this.completeRound(activeRound.id);
+        const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
+        if (gameState?.status === "running") {
+          await this.startNewRound();
+        }
+      } else {
+        // Schedule round end
+        this.roundTimer = setTimeout(async () => {
+          await this.onRoundEnd(activeRound.id);
+        }, timeLeft);
+      }
+    }
+
+    this.startCheckInterval();
+  }
+
+  async triggerNextRound(): Promise<void> {
+    // Complete current active round if any
+    const activeRound = await prisma.round.findFirst({
+      where: { status: "active" },
+      orderBy: { roundNumber: "desc" },
+    });
+
+    if (activeRound) {
+      await this.completeRound(activeRound.id);
+    }
+
+    // Clear existing timer
+    if (this.roundTimer) {
+      clearTimeout(this.roundTimer);
+      this.roundTimer = null;
+    }
+
+    await this.startNewRound();
+  }
+
+  pause(): void {
+    if (this.roundTimer) {
+      clearTimeout(this.roundTimer);
+      this.roundTimer = null;
+    }
+    if (this.checkInterval) {
+      clearInterval(this.checkInterval);
+      this.checkInterval = null;
+    }
+  }
+
+  stop(): void {
+    this.pause();
+  }
+
+  private async startNewRound(): Promise<void> {
+    const players = await prisma.player.findMany();
+    if (players.length < 2) {
+      this.io.emit("game-error", { message: "Need at least 2 players for a round" });
+      return;
+    }
+
+    // Get next round number
+    const lastRound = await prisma.round.findFirst({
+      orderBy: { roundNumber: "desc" },
+    });
+    const roundNumber = (lastRound?.roundNumber ?? 0) + 1;
+
+    const now = new Date();
+    const endTime = new Date(now.getTime() + ROUND_DURATION_MS);
+
+    const round = await prisma.round.create({
+      data: {
+        roundNumber,
+        startTime: now,
+        endTime,
+        status: "active",
+      },
+    });
+
+    // Create assignments
+    await createAssignments(round.id);
+
+    // Notify all clients
+    this.io.emit("round-started", {
+      roundNumber: round.roundNumber,
+      startTime: round.startTime.toISOString(),
+      endTime: round.endTime.toISOString(),
+    });
+
+    // Schedule round end
+    this.roundTimer = setTimeout(async () => {
+      await this.onRoundEnd(round.id);
+    }, ROUND_DURATION_MS);
+
+    console.log(`Round ${roundNumber} started, ends at ${endTime.toISOString()}`);
+  }
+
+  private async onRoundEnd(roundId: string): Promise<void> {
+    await this.completeRound(roundId);
+
+    const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
+
+    if (gameState?.status === "running") {
+      await this.startNewRound();
+    }
+  }
+
+  private async completeRound(roundId: string): Promise<void> {
+    const round = await prisma.round.update({
+      where: { id: roundId },
+      data: { status: "completed" },
+    });
+
+    // Get results for this round
+    const assignments = await prisma.assignment.findMany({
+      where: { roundId },
+      include: {
+        target: { select: { name: true, fact: true } },
+        guesser: { select: { id: true } },
+      },
+    });
+
+    const results: Record<string, { targetName: string; targetFact: string; guessedCorrectly: boolean }> = {};
+
+    for (const a of assignments) {
+      const correct = await prisma.guessAttempt.findFirst({
+        where: { roundId, guesserPlayerId: a.guesser.id, isCorrect: true },
+      });
+      results[a.guesser.id] = {
+        targetName: a.target.name,
+        targetFact: a.target.fact,
+        guessedCorrectly: !!correct,
+      };
+    }
+
+    this.io.emit("round-ended", {
+      roundNumber: round.roundNumber,
+      results,
+    });
+
+    console.log(`Round ${round.roundNumber} completed`);
+  }
+
+  /**
+   * Periodic check to handle server restarts / timer drift.
+   * Every 30 seconds, check if the active round has expired.
+   */
+  private startCheckInterval(): void {
+    if (this.checkInterval) {
+      clearInterval(this.checkInterval);
+    }
+
+    this.checkInterval = setInterval(async () => {
+      try {
+        const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
+        if (gameState?.status !== "running") return;
+
+        const activeRound = await prisma.round.findFirst({
+          where: { status: "active" },
+          orderBy: { roundNumber: "desc" },
+        });
+
+        if (activeRound && new Date() > activeRound.endTime) {
+          console.log("Check interval: round expired, completing...");
+          if (this.roundTimer) {
+            clearTimeout(this.roundTimer);
+            this.roundTimer = null;
+          }
+          await this.onRoundEnd(activeRound.id);
+        }
+      } catch (err) {
+        console.error("Check interval error:", err);
+      }
+    }, 30_000);
+  }
+}
