@@ -63,7 +63,7 @@ export default function Leaderboard() {
       {/* Header */}
       <header className="text-center mb-8">
         <h1 className="text-3xl sm:text-5xl font-bold leading-tight">
-          Noa and Seg's housewarming, Friday 13th Feb
+          Noa and Segs' housewarming!
         </h1>
         <p className="mt-2 text-xl sm:text-2xl text-sky-300">Leaderboard</p>
       </header>
