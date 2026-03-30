@@ -4,3 +4,10 @@ dist-server
 *.db
 *.db-journal
 .env
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

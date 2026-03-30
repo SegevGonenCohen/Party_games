@@ -1,7 +1,5 @@
 import type { Server } from "socket.io";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "./db.js";
 
 export function setupSocket(io: Server): void {
   io.on("connection", (socket) => {

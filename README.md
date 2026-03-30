@@ -1,66 +1,131 @@
-# Party Game — Noa and Seg's Housewarming
+# Party Game
 
-A mobile-first web app for a party guessing game. Each round, players receive a mystery fact about another guest and try to guess who it belongs to.
+A fun guessing game for parties. Each round, every player gets a mystery fact about someone else at the party — and has to figure out who it belongs to. The person with the most correct guesses wins.
 
-## Quick Start (Local Development)
+Works on any phone with a browser. No app download needed.
+
+---
+
+## How the game works
+
+1. Guests scan a QR code (or visit a link) and enter their name + a fun fact about themselves.
+2. The host starts the game from the admin dashboard.
+3. Each round, every player sees a random fact from someone else and gets a few tries to guess whose it is.
+4. Guess right = 1 point. Most points at the end wins!
+5. The host controls everything: starting rounds, pausing, ending the game.
+
+---
+
+## Setup
+
+### 1. Customize your party
+
+Open `config.ts` in the project root. This is the only file you need to edit:
+
+```ts
+export const PARTY_NAME = "My Awesome Party!";             // shown in the header
+export const PARTY_DATE = "2026-06-01";                    // for your reference
+export const TOTAL_ROUNDS = 5;                             // game ends after this many rounds (0 = unlimited)
+export const DEFAULT_ROUND_MINUTES = 60;                   // how long each round lasts
+export const MAX_GUESS_ATTEMPTS = 3;                       // guesses per player per round
+```
+
+### 2. Install and run
+
+You need [Node.js](https://nodejs.org/) (version 18 or higher). Then:
 
 ```bash
-# 1. Install dependencies and set up database
+# Install everything and set up the database
 npm run setup
 
-# 2. Copy environment config
+# Copy the example environment file
 cp .env.example .env
-# Edit .env and set your ADMIN_PASSWORD
+```
 
-# 3. Start dev server (frontend + backend)
+Open the `.env` file and change `ADMIN_PASSWORD` to something only you know. This is the password you'll use to control the game.
+
+Then start the app:
+
+```bash
 npm run dev
 ```
 
-- **Game**: http://localhost:5173
-- **Join page** (for QR code): http://localhost:5173/join
-- **Admin login**: http://localhost:5173/admin
+This launches two things at once: the website (frontend) and the server (backend).
 
-## How It Works
+### 3. Open it in your browser
 
-1. **Players join** by visiting the `/join` link (share via QR code). They enter their name and a fun/obscure fact about themselves.
-2. **Admin starts the game** from the admin dashboard at `/admin`.
-3. **Each round** (1 hour), every player is assigned a random fact from another player. They have 3 attempts to guess whose fact it is.
-4. **Correct guess** = 1 point. The player with the most points wins!
-5. **Admin can** start rounds early, pause, or end the game at any time.
-
-## Tech Stack
-
-- **Frontend**: React + TypeScript + Tailwind CSS v4 (via Vite)
-- **Backend**: Express + Socket.IO (real-time updates)
-- **Database**: SQLite via Prisma (zero setup; switch to PostgreSQL by changing one line)
-- **Real-time**: Socket.IO for instant round/game updates
-
-## Environment Variables
-
-| Variable | Description | Default |
+| Page | URL | Who it's for |
 |---|---|---|
-| `DATABASE_URL` | Database connection string | `file:./dev.db` (SQLite) |
-| `ADMIN_PASSWORD` | Password for admin dashboard | `housewarming2025` |
-| `PORT` | Server port | `3000` |
-| `SESSION_SECRET` | Secret for cookie signing | (change this) |
-| `BASE_URL` | Public URL of the app | `http://localhost:5173` |
+| Game | http://localhost:5173 | Players |
+| Join | http://localhost:5173/join | Share this with guests (QR code) |
+| Leaderboard | http://localhost:5173/leaderboard | Put this on a TV screen to see the leaderboard |
+| Admin | http://localhost:5173/admin | Host only |
 
-## Production Deployment
+---
 
-### Option A: Render.com (Recommended — simplest)
+## Running the game at your party
+
+### Before the party
+- Deploy the app (see "Deploying" below) or run it on a laptop connected to the party WiFi.
+- Set a strong admin password in `.env`.
+- Generate a QR code that points to your `/join` URL. You can use any free QR code generator, e.g. [qrcode-monkey.com](https://www.qrcode-monkey.com). Print it out.
+- Test the join flow on your phone to make sure it works.
+- Add a picture labelled `celebration.png` in the folder `public`, this will be displayed when someone guesses correctly. 
+
+### As guests arrive
+- Place the QR code at the entrance or on tables.
+- Tell guests to scan it, pick a display name, and enter a fun fact about themselves.
+- You can watch who has joined on the admin dashboard.
+
+### Starting the game
+- Go to `/admin`, log in with your password.
+- Once at least 2 people have joined, hit **Start Game**.
+- Announce: "Check your phones — the first round just started!"
+
+### During the game
+- Each round runs on a timer. You can also hit **Start Next Round Now** if you don't want to wait.
+- Use **Pause** if you need to interrupt (speeches, food, etc.).
+- Keep the leaderboard page open on a TV to build excitement.
+
+### Ending the game
+- After the final round, the game ends automatically (if you set `TOTAL_ROUNDS` in `config.ts`).
+- Or hit **End Game** manually at any time — you can type a custom final message.
+- Announce the winner!
+
+---
+
+## Environment variables
+
+These go in your `.env` file:
+
+| Variable | What it does | Default |
+|---|---|---|
+| `ADMIN_PASSWORD` | Password to access the admin dashboard | `change-this-password` |
+| `DATABASE_URL` | Where game data is stored | `file:./dev.db` (local file) |
+| `PORT` | Port the server runs on | `3000` |
+| `SESSION_SECRET` | Used to sign cookies (change to any random string) | `change-me-to-something-random` |
+| `BASE_URL` | The public URL of your app | `http://localhost:5173` |
+
+---
+
+## Deploying (so guests can access it on their phones)
+
+### Option A: Run locally on your WiFi
+
+The simplest option. Run `npm run dev` on a laptop connected to your WiFi. Guests connect to the same WiFi and visit your laptop's local IP (e.g. `http://192.168.1.42:5173`). No internet needed.
+
+To find your local IP: run `ipconfig getifaddr en0` (Mac) or `hostname -I` (Linux).
+
+### Option B: Render.com (free tier, easiest cloud option)
 
 1. Push this repo to GitHub.
-2. Create a new **Web Service** on Render.
+2. Create a new **Web Service** on [Render](https://render.com).
 3. Set the build command: `npm run setup && npm run build`
 4. Set the start command: `NODE_ENV=production npm start`
-5. Add environment variables in Render dashboard:
-   - `DATABASE_URL=file:./data/prod.db`
-   - `ADMIN_PASSWORD=your-secure-password`
-   - `SESSION_SECRET=some-random-string`
-   - `PORT=3000`
-6. Under "Disk", add a persistent disk mounted at `/data` to keep the SQLite database between deploys.
+5. Add your environment variables in the Render dashboard.
+6. Under "Disk", add a persistent disk mounted at `/data` so the database survives deploys.
 
-### Option B: Fly.io
+### Option C: Fly.io
 
 ```bash
 flyctl launch
@@ -69,7 +134,7 @@ flyctl volumes create data --size 1
 flyctl deploy
 ```
 
-### Option C: Any VPS (DigitalOcean, etc.)
+### Option D: Any server (DigitalOcean, AWS, your own machine)
 
 ```bash
 git clone <your-repo>
@@ -79,62 +144,30 @@ npm run build
 NODE_ENV=production ADMIN_PASSWORD=secret PORT=3000 npm start
 ```
 
-Use nginx or Caddy as a reverse proxy for HTTPS.
+Use a reverse proxy like [Caddy](https://caddyserver.com/) or nginx if you want HTTPS.
 
-### Switching to PostgreSQL
+---
 
-1. Change `prisma/schema.prisma` provider from `"sqlite"` to `"postgresql"`
-2. Set `DATABASE_URL` to your PostgreSQL connection string
-3. Run `npx prisma db push`
+## Switching to PostgreSQL
 
-## QR Code for the Party
+By default, the app uses SQLite — a local file-based database. This is plenty for a party of up to ~50 people. If you need something heavier:
 
-Generate a QR code pointing to your deployed `/join` URL. You can use:
-- https://www.qrcode-monkey.com
-- `npx qrcode-terminal "https://your-domain.com/join"`
-- Any QR code generator — just point it at `https://your-domain.com/join`
+1. In `prisma/schema.prisma`, change the provider from `"sqlite"` to `"postgresql"`.
+2. Set `DATABASE_URL` in `.env` to your PostgreSQL connection string.
+3. Run `npx prisma db push`.
 
-Print it out and place it at the party entrance!
+---
 
-## How to Operate at the Party — Admin Checklist
+## Tech stack (for the curious)
 
-### Before the party
-- [ ] Deploy the app (or run locally on a laptop connected to party WiFi)
-- [ ] Set a strong `ADMIN_PASSWORD`
-- [ ] Print a QR code pointing to `/join`
-- [ ] Test the join flow on your phone
+- **Frontend**: React, TypeScript, Tailwind CSS, Vite
+- **Backend**: Express, Socket.IO (for real-time updates)
+- **Database**: SQLite via Prisma ORM
+- **Real-time**: Socket.IO with a polling fallback
 
-### As guests arrive
-- [ ] Place the QR code at the entrance
-- [ ] Encourage guests to join and enter a fun fact
-- [ ] Watch the admin dashboard to see who has joined
+## Design notes
 
-### Starting the game
-- [ ] Go to `/admin` and log in
-- [ ] Make sure at least 2+ players have joined
-- [ ] Hit **Start Game** — the first round begins immediately
-- [ ] Announce to guests: "The first round has started! Check your phones!"
-
-### During the party
-- [ ] Use **Start Next Round Now** to trigger rounds early (don't have to wait the full hour)
-- [ ] Use **Pause** if you need to make announcements or take a break
-- [ ] Monitor the leaderboard on the admin dashboard
-- [ ] Announce winners periodically to keep energy up
-
-### Ending the game
-- [ ] Type a final message (e.g., "Thanks for playing! The winner is...")
-- [ ] Hit **End Game** — all players see the final message
-- [ ] Announce the winner in person!
-
-## Design Decisions
-
-- **Late joiners** wait until the next round starts to get their assignment (ensures fairness).
-- **Name matching** is case-insensitive and ignores extra whitespace.
-- **SQLite** is used by default for zero-setup. It's perfectly fine for a party of ~50 people.
-- **Assignments** use a derangement (circular permutation) to guarantee no one gets their own fact, with repeat-avoidance heuristics.
-- **Real-time updates** use Socket.IO with a 15-second polling fallback for resilience.
-- **Server-side enforcement** of all game rules (attempt limits, round timing, assignment stability).
-
-## PWA Icons
-
-For full PWA support, add `icon-192.png` and `icon-512.png` to the `public/` folder. Any square PNG will work — try an emoji or your party logo.
+- **Late joiners** get their first assignment when the next round starts (so they don't miss context mid-round).
+- **Name matching** is case-insensitive and ignores extra spaces, so "alice", "Alice", and "  alice  " all count.
+- **Assignments** guarantee no one ever gets their own fact.
+- All game rules (attempt limits, timing, etc.) are enforced on the server — you can't cheat by editing the page.

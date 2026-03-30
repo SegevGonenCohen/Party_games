@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import type { Server } from "socket.io";
-import { prisma, gameScheduler } from "./index.js";
+import { prisma } from "./db.js";
+import { gameScheduler } from "./index.js";
 import { nanoid } from "nanoid";
 import { createAssignments } from "./game.js";
+import { MAX_GUESS_ATTEMPTS, PARTY_NAME } from "../config.js";
 
 // Middleware to authenticate player by token
 async function authenticatePlayer(req: any, res: any, next: any) {
@@ -33,6 +35,24 @@ function authenticateAdmin(req: any, res: any, next: any) {
 }
 
 export function setupRoutes(app: Express, io: Server) {
+  // ── Manifest (generated from config) ──
+
+  app.get("/manifest.json", (_req, res) => {
+    res.json({
+      name: PARTY_NAME,
+      short_name: "Party Game",
+      description: "Guess who's behind the mystery facts!",
+      start_url: "/join",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0d9488",
+      icons: [
+        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    });
+  });
+
   // ── Player Routes ──
 
   // Join the game
@@ -208,7 +228,7 @@ export function setupRoutes(app: Express, io: Server) {
           ? {
               fact: assignment.target.fact,
               attemptsUsed,
-              maxAttempts: 3,
+              maxAttempts: MAX_GUESS_ATTEMPTS,
               solved: attempts.some((a) => a.isCorrect),
               guesses: attempts.map((a) => ({
                 text: a.guessText,
@@ -266,27 +286,26 @@ export function setupRoutes(app: Express, io: Server) {
       }
 
       // Check attempt count
-      const existingAttempts = await prisma.guessAttempt.count({
+      const existingAttempts = await prisma.guessAttempt.findMany({
         where: {
           roundId: activeRound.id,
           guesserPlayerId: req.player.id,
         },
+        orderBy: { createdAt: "desc" },
       });
 
-      if (existingAttempts >= 3) {
+      if (existingAttempts.length >= MAX_GUESS_ATTEMPTS) {
         return res.status(400).json({ error: "No attempts remaining this round" });
       }
 
-      // Check if already solved
-      const alreadySolved = await prisma.guessAttempt.findFirst({
-        where: {
-          roundId: activeRound.id,
-          guesserPlayerId: req.player.id,
-          isCorrect: true,
-        },
-      });
+      // Reject rapid duplicate submissions
+      const lastAttempt = existingAttempts[0];
+      if (lastAttempt && lastAttempt.guessText === guess.trim()) {
+        return res.status(400).json({ error: "Duplicate guess" });
+      }
 
-      if (alreadySolved) {
+      // Check if already solved
+      if (existingAttempts.some((a) => a.isCorrect)) {
         return res.status(400).json({ error: "You already guessed correctly this round" });
       }
 
@@ -314,8 +333,8 @@ export function setupRoutes(app: Express, io: Server) {
 
       return res.json({
         isCorrect,
-        attemptsUsed: existingAttempts + 1,
-        maxAttempts: 3,
+        attemptsUsed: existingAttempts.length + 1,
+        maxAttempts: MAX_GUESS_ATTEMPTS,
         targetName: isCorrect ? assignment.target.name : undefined,
       });
     } catch (err) {
@@ -495,6 +514,11 @@ export function setupRoutes(app: Express, io: Server) {
   // Admin: Start the game
   app.post("/api/admin/start", authenticateAdmin, async (req, res) => {
     try {
+      const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
+      if (gameState?.status === "running") {
+        return res.status(400).json({ error: "Game is already running" });
+      }
+
       const players = await prisma.player.findMany();
       if (players.length < 2) {
         return res.status(400).json({ error: "Need at least 2 players to start" });

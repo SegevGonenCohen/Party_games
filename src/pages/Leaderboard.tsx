@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSocket } from "../context/SocketContext";
 import Countdown from "../components/Countdown";
+import { PARTY_NAME } from "../../config";
 
 interface LeaderboardData {
   gameStatus: string;
@@ -63,7 +64,7 @@ export default function Leaderboard() {
       {/* Header */}
       <header className="text-center mb-8">
         <h1 className="text-3xl sm:text-5xl font-bold leading-tight">
-          Noa and Segs' housewarming!
+          {PARTY_NAME}
         </h1>
         <p className="mt-2 text-xl sm:text-2xl text-sky-300">Leaderboard</p>
       </header>

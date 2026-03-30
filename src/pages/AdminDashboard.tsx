@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import Layout from "../components/Layout";
 import Countdown from "../components/Countdown";
+import { DEFAULT_ROUND_MINUTES } from "../../config";
 
 const ADMIN_KEY = "party-game-admin-pw";
 
@@ -64,7 +65,7 @@ export default function AdminDashboard() {
   const [endMessage, setEndMessage] = useState("Thanks for playing! What a great party!");
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [resetKeepPlayers, setResetKeepPlayers] = useState(true);
-  const [roundMinutes, setRoundMinutes] = useState(60);
+  const [roundMinutes, setRoundMinutes] = useState(DEFAULT_ROUND_MINUTES);
 
   if (!password) {
     navigate("/admin", { replace: true });

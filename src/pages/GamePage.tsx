@@ -4,6 +4,7 @@ import { usePlayer } from "../context/PlayerContext";
 import { useSocket } from "../context/SocketContext";
 import Layout from "../components/Layout";
 import Countdown from "../components/Countdown";
+import { MAX_GUESS_ATTEMPTS } from "../../config";
 
 interface GameState {
   gameStatus: string;
@@ -276,7 +277,7 @@ export default function GamePage() {
         <div className="text-center space-y-6">
           <h2 className="text-2xl font-bold text-orange-300">No attempts left</h2>
           <p className="text-sky-200">
-            You've used all 3 guesses this round. The answer will be revealed when the round ends.
+            You've used all {MAX_GUESS_ATTEMPTS} guesses this round. The answer will be revealed when the round ends.
           </p>
 
           <div className="bg-white/10 rounded-2xl p-6 text-left space-y-2">
@@ -326,8 +327,8 @@ export default function GamePage() {
 
         <div className="text-center">
           <p className="text-sm text-sky-300">
-            Round {round?.roundNumber} &middot; {assignment ? assignment.maxAttempts - assignment.attemptsUsed : 3}{" "}
-            {(assignment ? assignment.maxAttempts - assignment.attemptsUsed : 3) === 1 ? "attempt" : "attempts"}{" "}
+            Round {round?.roundNumber} &middot; {assignment ? assignment.maxAttempts - assignment.attemptsUsed : MAX_GUESS_ATTEMPTS}{" "}
+            {(assignment ? assignment.maxAttempts - assignment.attemptsUsed : MAX_GUESS_ATTEMPTS) === 1 ? "attempt" : "attempts"}{" "}
             remaining
           </p>
           <h2 className="text-2xl font-bold mt-1">Who said this?</h2>

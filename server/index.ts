@@ -8,14 +8,14 @@ import compression from "compression";
 import rateLimit from "express-rate-limit";
 import path from "path";
 import { fileURLToPath } from "url";
-import { PrismaClient } from "@prisma/client";
 import { setupRoutes } from "./routes.js";
 import { setupSocket } from "./socket.js";
 import { GameScheduler } from "./scheduler.js";
+import { prisma } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const prisma = new PrismaClient();
+export { prisma };
 export let gameScheduler: GameScheduler;
 
 async function main() {

@@ -1,10 +1,9 @@
 import type { Server } from "socket.io";
-import { PrismaClient } from "@prisma/client";
 import { createAssignments } from "./game.js";
+import { prisma } from "./db.js";
+import { DEFAULT_ROUND_MINUTES, TOTAL_ROUNDS } from "../config.js";
 
-const prisma = new PrismaClient();
-
-const DEFAULT_ROUND_DURATION_MS = 60 * 60 * 1000; // 1 hour
+const DEFAULT_ROUND_DURATION_MS = DEFAULT_ROUND_MINUTES * 60 * 1000;
 
 export class GameScheduler {
   private io: Server;
@@ -94,7 +93,12 @@ export class GameScheduler {
   private async startNewRound(): Promise<void> {
     const players = await prisma.player.findMany();
     if (players.length < 2) {
-      this.io.emit("game-error", { message: "Need at least 2 players for a round" });
+      await prisma.gameState.update({
+        where: { id: "singleton" },
+        data: { status: "paused", message: "Not enough players — game paused." },
+      });
+      this.io.emit("game-status-changed", { status: "paused", message: "Not enough players — game paused." });
+      this.stop();
       return;
     }
 
@@ -141,6 +145,17 @@ export class GameScheduler {
     const gameState = await prisma.gameState.findUnique({ where: { id: "singleton" } });
 
     if (gameState?.status === "running") {
+      // Check if we've reached the total rounds limit
+      const completedRounds = await prisma.round.count({ where: { status: "completed" } });
+      if (TOTAL_ROUNDS > 0 && completedRounds >= TOTAL_ROUNDS) {
+        await prisma.gameState.update({
+          where: { id: "singleton" },
+          data: { status: "ended", message: "All rounds complete — thanks for playing!" },
+        });
+        this.io.emit("game-status-changed", { status: "ended", message: "All rounds complete — thanks for playing!" });
+        this.stop();
+        return;
+      }
       await this.startNewRound();
     }
   }

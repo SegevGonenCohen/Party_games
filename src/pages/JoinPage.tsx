@@ -4,7 +4,7 @@ import { usePlayer } from "../context/PlayerContext";
 import Layout from "../components/Layout";
 
 export default function JoinPage() {
-  const { player, login, updateInfo, logout } = usePlayer();
+  const { player, login, updateInfo } = usePlayer();
   const navigate = useNavigate();
 
   const [name, setName] = useState(player?.name || "");

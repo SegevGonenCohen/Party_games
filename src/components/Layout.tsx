@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PARTY_NAME } from "../../config";
 
 interface LayoutProps {
   children: ReactNode;
@@ -11,7 +12,7 @@ export default function Layout({ children, maxWidth = "max-w-md" }: LayoutProps)
       {/* Header */}
       <header className="px-4 py-4 text-center border-b border-white/10 bg-black/20">
         <h1 className="text-lg sm:text-xl font-bold leading-tight">
-          Noa and Segs' housewarming!
+          {PARTY_NAME}
         </h1>
       </header>
 
